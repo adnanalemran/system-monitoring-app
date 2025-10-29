@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart System Monitor & Analytics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subtitle {
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,1);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-title {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .metric-unit {
+            font-size: 14px;
+            color: #a0aec0;
+            margin-left: 5px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-fill.low {
+            background: linear-gradient(90deg, #48bb78, #68d391);
+        }
+
+        .progress-fill.medium {
+            background: linear-gradient(90deg, #ed8936, #f6ad55);
+        }
+
+        .progress-fill.high {
+            background: linear-gradient(90deg, #f56565, #fc8181);
+        }
+
+        .processes-table {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .prediction-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        label {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        select, input {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            font-size: 14px;
+            color: #4a5568;
+            min-width: 200px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        .chart-container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 300px;
+            position: relative;
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .anomaly-card {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid;
+        }
+
+        .anomaly-card.low {
+            border-color: #48bb78;
+        }
+
+        .anomaly-card.medium {
+            border-color: #ed8936;
+        }
+
+        .anomaly-card.high {
+            border-color: #f56565;
+        }
+
+        .anomaly-card.critical {
+            border-color: #9f1239;
+        }
+
+        .anomaly-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .severity-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: white;
+        }
+
+        .severity-badge.low {
+            background: #48bb78;
+        }
+
+        .severity-badge.medium {
+            background: #ed8936;
+        }
+
+        .severity-badge.high {
+            background: #f56565;
+        }
+
+        .severity-badge.critical {
+            background: #9f1239;
+        }
+
+        .system-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 3px solid #667eea;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #718096;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #9b2c2c;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ Smart System Monitor & Analytics</h1>
+            <div class="subtitle">Real-time monitoring with ML-powered insights</div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="switchTab('processes')">Processes</button>
+            <button class="tab" onclick="switchTab('predictions')">Predictions</button>
+            <button class="tab" onclick="switchTab('anomalies')">Anomalies</button>
+            <button class="tab" onclick="switchTab('analytics')">Analytics</button>
+            <button class="tab" onclick="switchTab('system')">System Info</button>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="content active">
+            <div class="dashboard">
+                <div class="card">
+                    <div class="card-title">CPU Usage</div>
+                    <div class="metric-value">
+                        <span id="cpu-value">--</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="cpu-progress" class="progress-fill"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Memory Usage</div>
+                    <div class="metric-value">
+                        <span id="memory-value">--</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="memory-progress" class="progress-fill"></div>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #718096;">
+                        <span id="memory-available">--</span> available
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Disk Usage</div>
+                    <div class="metric-value">
+                        <span id="disk-value">--</span>
+                        <span class="metric-unit">%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="disk-progress" class="progress-fill"></div>
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #718096;">
+                        <span id="disk-free">--</span> free
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Network Traffic</div>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <div>
+                            <div style="font-size: 12px; color: #718096;">↑ Sent</div>
+                            <div style="font-size: 20px; font-weight: 600; color: #2d3748;">
+                                <span id="network-sent">--</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #718096;">↓ Received</div>
+                            <div style="font-size: 20px; font-weight: 600; color: #2d3748;">
+                                <span id="network-recv">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Load Average</div>
+                    <div style="display: flex; gap: 15px;">
+                        <div>
+                            <div style="font-size: 12px; color: #718096;">1m</div>
+                            <div style="font-size: 24px; font-weight: 600; color: #2d3748;">
+                                <span id="load-1">--</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #718096;">5m</div>
+                            <div style="font-size: 24px; font-weight: 600; color: #2d3748;">
+                                <span id="load-5">--</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 12px; color: #718096;">15m</div>
+                            <div style="font-size: 24px; font-weight: 600; color: #2d3748;">
+                                <span id="load-15">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Active Processes</div>
+                    <div class="metric-value">
+                        <span id="processes-count">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px; color: #2d3748;">Historical Metrics (Last 24 Hours)</h3>
+                <canvas id="history-chart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Processes Tab -->
+        <div id="processes" class="content">
+            <div class="processes-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Name</th>
+                            <th>CPU %</th>
+                            <th>Memory %</th>
+                            <th>Memory (MB)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="processes-tbody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px;">Loading processes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Predictions Tab -->
+        <div id="predictions" class="content">
+            <div class="prediction-controls">
+                <div class="control-group">
+                    <label>Metric Type</label>
+                    <select id="metric-type">
+                        <option value="cpu">CPU</option>
+                        <option value="memory">Memory</option>
+                        <option value="disk">Disk</option>
+                        <option value="network">Network</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Prediction Horizon (seconds)</label>
+                    <input type="number" id="prediction-horizon" min="60" max="3600" value="300">
+                </div>
+                <div class="control-group">
+                    <label>&nbsp;</label>
+                    <button onclick="makePrediction()">Generate Prediction</button>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px; color: #2d3748;">Prediction Results</h3>
+                <div id="prediction-results">
+                    <p style="text-align: center; color: #718096; padding: 40px;">
+                        Select metric type and horizon, then click Generate Prediction
+                    </p>
+                </div>
+                <div class="loading" id="prediction-loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Anomalies Tab -->
+        <div id="anomalies" class="content">
+            <div style="margin-bottom: 20px;">
+                <label style="color: white; margin-right: 10px;">Time Period</label>
+                <select id="anomaly-hours" onchange="fetchAnomalies()">
+                    <option value="1">Last Hour</option>
+                    <option value="6">Last 6 Hours</option>
+                    <option value="24" selected>Last 24 Hours</option>
+                    <option value="48">Last 48 Hours</option>
+                </select>
+            </div>
+            <div id="anomalies-list">
+                <div style="background: rgba(255,255,255,0.95); padding: 40px; text-align: center; border-radius: 15px; color: #718096;">
+                    Loading anomalies...
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Tab -->
+        <div id="analytics" class="content">
+            <div style="margin-bottom: 20px;">
+                <label style="color: white; margin-right: 10px;">Analytics Period</label>
+                <select id="analytics-hours" onchange="fetchAnalytics()">
+                    <option value="1">Last Hour</option>
+                    <option value="6">Last 6 Hours</option>
+                    <option value="24" selected>Last 24 Hours</option>
+                    <option value="48">Last 48 Hours</option>
+                    <option value="168">Last Week</option>
+                </select>
+            </div>
+            <div id="analytics-results">
+                <div style="background: rgba(255,255,255,0.95); padding: 40px; text-align: center; border-radius: 15px; color: #718096;">
+                    Loading analytics...
+                </div>
+            </div>
+        </div>
+
+        <!-- System Info Tab -->
+        <div id="system" class="content">
+            <div class="system-info-grid" id="system-info">
+                <div style="grid-column: 1 / -1; background: rgba(255,255,255,0.95); padding: 40px; text-align: center; border-radius: 15px; color: #718096;">
+                    Loading system information...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api/v1';
+        let currentTab = 'dashboard';
+        let metricsInterval;
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = `Error: ${message}`;
+            errorDiv.classList.add('active');
+            setTimeout(() => {
+                errorDiv.classList.remove('active');
+            }, 5000);
+        }
+
+        function formatBytes(bytes) {
+            const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+            let i = 0;
+            while (bytes >= 1024 && i < units.length - 1) {
+                bytes /= 1024;
+                i++;
+            }
+            return `${bytes.toFixed(2)} ${units[i]}`;
+        }
+
+        function getProgressClass(value) {
+            if (value < 50) return 'low';
+            if (value < 80) return 'medium';
+            return 'high';
+        }
+
+        async function fetchCurrentMetrics() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/metrics/current`);
+                if (!response.ok) throw new Error('Failed to fetch metrics');
+                const data = await response.json();
+                updateDashboard(data);
+            } catch (error) {
+                console.error('Error fetching metrics:', error);
+                showError('Failed to fetch current metrics');
+            }
+        }
+
+        function updateDashboard(data) {
+            // CPU
+            document.getElementById('cpu-value').textContent = data.cpu_percent.toFixed(1);
+            const cpuProgress = document.getElementById('cpu-progress');
+            cpuProgress.style.width = `${data.cpu_percent}%`;
+            cpuProgress.className = `progress-fill ${getProgressClass(data.cpu_percent)}`;
+
+            // Memory
+            document.getElementById('memory-value').textContent = data.memory_percent.toFixed(1);
+            const memProgress = document.getElementById('memory-progress');
+            memProgress.style.width = `${data.memory_percent}%`;
+            memProgress.className = `progress-fill ${getProgressClass(data.memory_percent)}`;
+            document.getElementById('memory-available').textContent = formatBytes(data.memory_available);
+
+            // Disk
+            document.getElementById('disk-value').textContent = data.disk_usage_percent.toFixed(1);
+            const diskProgress = document.getElementById('disk-progress');
+            diskProgress.style.width = `${data.disk_usage_percent}%`;
+            diskProgress.className = `progress-fill ${getProgressClass(data.disk_usage_percent)}`;
+            document.getElementById('disk-free').textContent = formatBytes(data.disk_free);
+
+            // Network
+            document.getElementById('network-sent').textContent = formatBytes(data.network_bytes_sent);
+            document.getElementById('network-recv').textContent = formatBytes(data.network_bytes_recv);
+
+            // Load Average
+            if (data.load_average && data.load_average.length >= 3) {
+                document.getElementById('load-1').textContent = data.load_average[0].toFixed(2);
+                document.getElementById('load-5').textContent = data.load_average[1].toFixed(2);
+                document.getElementById('load-15').textContent = data.load_average[2].toFixed(2);
+            }
+
+            // Process Count
+            document.getElementById('processes-count').textContent = data.active_processes;
+        }
+
+        async function fetchProcesses() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/processes/top?limit=20`);
+                if (!response.ok) throw new Error('Failed to fetch processes');
+                const data = await response.json();
+                updateProcessesTable(data.processes);
+            } catch (error) {
+                console.error('Error fetching processes:', error);
+                showError('Failed to fetch processes');
+            }
+        }
+
+        function updateProcessesTable(processes) {
+            const tbody = document.getElementById('processes-tbody');
+            if (!processes || processes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No processes found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = processes.map(p => `
+                <tr>
+                    <td>${p.pid}</td>
+                    <td>${p.name}</td>
+                    <td>${p.cpu_percent.toFixed(1)}%</td>
+                    <td>${p.memory_percent.toFixed(1)}%</td>
+                    <td>${(p.memory_rss / 1024 / 1024).toFixed(1)}</td>
+                    <td><span style="padding: 2px 8px; border-radius: 4px; background: ${p.status === 'running' ? '#c6f6d5' : '#fed7d7'}; color: ${p.status === 'running' ? '#22543d' : '#9b2c2c'}; font-size: 12px;">${p.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        async function makePrediction() {
+            const metricType = document.getElementById('metric-type').value;
+            const horizon = parseInt(document.getElementById('prediction-horizon').value);
+            
+            document.getElementById('prediction-loading').classList.add('active');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        metric_type: metricType,
+                        prediction_horizon: horizon,
+                        include_confidence: true
+                    })
+                });
+                
+                if (!response.ok) throw new Error('Failed to generate prediction');
+                const data = await response.json();
+                displayPrediction(data);
+            } catch (error) {
+                console.error('Error making prediction:', error);
+                showError('Failed to generate prediction');
+            } finally {
+                document.getElementById('prediction-loading').classList.remove('active');
+            }
+        }
+
+        function displayPrediction(data) {
+            const resultsDiv = document.getElementById('prediction-results');
+            
+            const avgPrediction = data.predicted_values.reduce((a, b) => a + b, 0) / data.predicted_values.length;
+            const maxPrediction = Math.max(...data.predicted_values);
+            const minPrediction = Math.min(...data.predicted_values);
+            
+            resultsDiv.innerHTML = `
+                <div style="padding: 20px;">
+                    <h4 style="color: #2d3748; margin-bottom: 15px;">
+                        ${data.metric_type.toUpperCase()} Prediction for Next ${data.prediction_horizon} Seconds
+                    </h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Average</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${avgPrediction.toFixed(2)}%</div>
+                        </div>
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Maximum</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${maxPrediction.toFixed(2)}%</div>
+                        </div>
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Minimum</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${minPrediction.toFixed(2)}%</div>
+                        </div>
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Model Accuracy</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${(data.model_accuracy * 100).toFixed(1)}%</div>
+                        </div>
+                    </div>
+                    <div style="color: #718096; font-size: 14px;">
+                        Generated at: ${new Date(data.generated_at).toLocaleString()}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function fetchAnomalies() {
+            const hours = document.getElementById('anomaly-hours').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/analytics/anomalies?hours=${hours}`);
+                if (!response.ok) throw new Error('Failed to fetch anomalies');
+                const data = await response.json();
+                displayAnomalies(data.anomalies);
+            } catch (error) {
+                console.error('Error fetching anomalies:', error);
+                showError('Failed to fetch anomalies');
+            }
+        }
+
+        function displayAnomalies(anomalies) {
+            const listDiv = document.getElementById('anomalies-list');
+            
+            if (!anomalies || anomalies.length === 0) {
+                listDiv.innerHTML = `
+                    <div style="background: rgba(255,255,255,0.95); padding: 40px; text-align: center; border-radius: 15px; color: #48bb78;">
+                        ✅ No anomalies detected in the selected time period
+                    </div>
+                `;
+                return;
+            }
+            
+            listDiv.innerHTML = anomalies.map(a => `
+                <div class="anomaly-card ${a.severity}">
+                    <div class="anomaly-header">
+                        <div>
+                            <strong style="color: #2d3748;">${a.metric_type.toUpperCase()} Anomaly</strong>
+                            <div style="color: #718096; font-size: 12px; margin-top: 5px;">
+                                ${new Date(a.timestamp).toLocaleString()}
+                            </div>
+                        </div>
+                        <span class="severity-badge ${a.severity}">${a.severity}</span>
+                    </div>
+                    <div style="color: #4a5568; font-size: 14px; margin: 10px 0;">
+                        ${a.description}
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px;">
+                        <div>
+                            <div style="color: #718096; font-size: 11px; text-transform: uppercase;">Actual</div>
+                            <div style="color: #2d3748; font-weight: 600;">${a.actual_value.toFixed(2)}</div>
+                        </div>
+                        <div>
+                            <div style="color: #718096; font-size: 11px; text-transform: uppercase;">Expected</div>
+                            <div style="color: #2d3748; font-weight: 600;">${a.expected_value.toFixed(2)}</div>
+                        </div>
+                        <div>
+                            <div style="color: #718096; font-size: 11px; text-transform: uppercase;">Deviation</div>
+                            <div style="color: #2d3748; font-weight: 600;">${a.deviation_score.toFixed(2)}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function fetchAnalytics() {
+            const hours = document.getElementById('analytics-hours').value;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/analytics/performance?hours=${hours}`);
+                if (!response.ok) throw new Error('Failed to fetch analytics');
+                const data = await response.json();
+                displayAnalytics(data);
+            } catch (error) {
+                console.error('Error fetching analytics:', error);
+                showError('Failed to fetch analytics');
+            }
+        }
+
+        function displayAnalytics(data) {
+            const resultsDiv = document.getElementById('analytics-results');
+            
+            resultsDiv.innerHTML = `
+                <div style="background: rgba(255,255,255,0.95); border-radius: 15px; padding: 30px;">
+                    <h3 style="color: #2d3748; margin-bottom: 20px;">Performance Analytics</h3>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <div style="color: #718096; font-size: 14px; margin-bottom: 10px;">
+                            Period: ${new Date(data.period_start).toLocaleString()} - ${new Date(data.period_end).toLocaleString()}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <div style="font-size: 48px; font-weight: bold; color: ${data.performance_score >= 80 ? '#48bb78' : data.performance_score >= 60 ? '#ed8936' : '#f56565'};">
+                            ${data.performance_score.toFixed(0)}/100
+                        </div>
+                        <div style="color: #718096; text-transform: uppercase; letter-spacing: 1px; font-size: 14px;">
+                            Performance Score
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Avg CPU</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${data.avg_cpu_usage.toFixed(1)}%</div>
+                            <div style="color: #718096; font-size: 11px;">Peak: ${data.peak_cpu_usage.toFixed(1)}%</div>
+                        </div>
+                        
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Avg Memory</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${data.avg_memory_usage.toFixed(1)}%</div>
+                            <div style="color: #718096; font-size: 11px;">Peak: ${data.peak_memory_usage.toFixed(1)}%</div>
+                        </div>
+                        
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Avg Disk</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${data.avg_disk_usage.toFixed(1)}%</div>
+                        </div>
+                        
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Network Traffic</div>
+                            <div style="color: #2d3748; font-size: 24px; font-weight: bold;">${formatBytes(data.total_network_traffic)}</div>
+                        </div>
+                        
+                        <div style="background: #f7fafc; padding: 15px; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 12px; text-transform: uppercase;">Anomalies</div>
+                            <div style="color: ${data.anomaly_count > 0 ? '#f56565' : '#48bb78'}; font-size: 24px; font-weight: bold;">${data.anomaly_count}</div>
+                        </div>
+                    </div>
+                    
+                    ${data.recommendations && data.recommendations.length > 0 ? `
+                        <div style="background: #edf2f7; padding: 20px; border-radius: 8px;">
+                            <h4 style="color: #2d3748; margin-bottom: 15px;">Recommendations</h4>
+                            <ul style="color: #4a5568; font-size: 14px; line-height: 1.8;">
+                                ${data.recommendations.map(r => `<li>${r}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        async function fetchSystemInfo() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/system/info`);
+                if (!response.ok) throw new Error('Failed to fetch system info');
+                const data = await response.json();
+                displaySystemInfo(data);
+            } catch (error) {
+                console.error('Error fetching system info:', error);
+                showError('Failed to fetch system information');
+            }
+        }
+
+        function displaySystemInfo(data) {
+            const infoDiv = document.getElementById('system-info');
+            
+            infoDiv.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Hostname</div>
+                    <div class="info-value">${data.hostname}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Platform</div>
+                    <div class="info-value">${data.platform}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Architecture</div>
+                    <div class="info-value">${data.architecture}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">CPU Cores</div>
+                    <div class="info-value">${data.cpu_count}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">CPU Frequency</div>
+                    <div class="info-value">${data.cpu_freq.toFixed(2)} MHz</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Total Memory</div>
+                    <div class="info-value">${formatBytes(data.total_memory)}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Kernel Version</div>
+                    <div class="info-value">${data.kernel_version}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Python Version</div>
+                    <div class="info-value">${data.python_version}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Boot Time</div>
+                    <div class="info-value">${new Date(data.boot_time).toLocaleString()}</div>
+                </div>
+            `;
+        }
+
+        function switchTab(tabName) {
+            // Hide all content
+            document.querySelectorAll('.content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Mark tab as active
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Load data for the selected tab
+            switch(tabName) {
+                case 'dashboard':
+                    fetchCurrentMetrics();
+                    break;
+                case 'processes':
+                    fetchProcesses();
+                    break;
+                case 'anomalies':
+                    fetchAnomalies();
+                    break;
+                case 'analytics':
+                    fetchAnalytics();
+                    break;
+                case 'system':
+                    fetchSystemInfo();
+                    break;
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCurrentMetrics();
+            
+            // Set up auto-refresh for dashboard
+            metricsInterval = setInterval(() => {
+                if (currentTab === 'dashboard') {
+                    fetchCurrentMetrics();
+                }
+                if (currentTab === 'processes') {
+                    fetchProcesses();
+                }
+            }, 5000);
+        });
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            if (metricsInterval) {
+                clearInterval(metricsInterval);
+            }
+        });
+    </script>
+</body>
+</html>

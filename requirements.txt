@@ -1,0 +1,17 @@
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+pydantic==2.9.2
+scikit-learn==1.5.2
+pandas==2.2.3
+numpy==1.26.4
+matplotlib==3.9.2
+seaborn==0.13.2
+psutil==6.1.0
+bcc==0.31.0
+python-multipart==0.0.12
+httpx==0.27.2
+asyncio-mqtt==0.16.2
+redis==5.1.1
+sqlalchemy==2.0.36
+alembic==1.13.3
+python-dotenv==1.0.1

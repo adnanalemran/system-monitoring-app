@@ -2,6 +2,9 @@
 
 A comprehensive system monitoring platform that combines Operating Systems monitoring with Machine Learning analytics, built with Python, FastAPI, and eBPF.
 
+![System Dashboard](docs/dashboard.png)
+![Anomaly Detection](docs/anamaly_detection.png)
+
 ## Features
 
 ### Operating Systems Components

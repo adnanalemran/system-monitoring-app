@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart System Monitor & Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
             margin: 0;
@@ -252,6 +253,10 @@
             padding: 20px;
             min-height: 300px;
             position: relative;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.15);
+            width:90%;
+            height: 500px;
         }
 
         .loading {
@@ -396,7 +401,6 @@
     <div class="container">
         <header>
             <h1>🖥️ Smart System Monitor & Analytics</h1>
-            <div class="subtitle">Real-time monitoring with ML-powered insights</div>
         </header>
 
         <div class="tabs">
@@ -503,7 +507,7 @@
             </div>
 
             <div class="chart-container">
-                <h3 style="margin-bottom: 20px; color: #2d3748;">Historical Metrics (Last 24 Hours)</h3>
+                <h3 style="margin-bottom: 20px; color: #2d3748; text-align: center; padding: 15px 0; border-bottom: 2px solid rgba(102, 126, 234, 0.2); font-size: 24px; font-weight: bold;">📊 Historical Metrics (Last 24 Hours)</h3>
                 <canvas id="history-chart" width="400" height="200"></canvas>
             </div>
         </div>
@@ -617,6 +621,7 @@
         const API_BASE_URL = 'http://localhost:8000/api/v1';
         let currentTab = 'dashboard';
         let metricsInterval;
+        let iterationSeconds = 1;
 
         function showError(message) {
             const errorDiv = document.getElementById('error-message');
@@ -624,7 +629,7 @@
             errorDiv.classList.add('active');
             setTimeout(() => {
                 errorDiv.classList.remove('active');
-            }, 5000);
+            }, iterationSeconds * 1000);
         }
 
         function formatBytes(bytes) {
@@ -653,6 +658,114 @@
                 console.error('Error fetching metrics:', error);
                 showError('Failed to fetch current metrics');
             }
+        }
+
+        async function fetchHistoricalMetrics() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/metrics/history?hours=24`);
+                if (!response.ok) throw new Error('Failed to fetch historical metrics');
+                const data = await response.json();
+                renderHistoricalChart(data.data);
+            } catch (error) {
+                console.error('Error fetching historical metrics:', error);
+                showError('Failed to fetch historical metrics');
+            }
+        }
+
+        let historyChart = null;
+
+        function renderHistoricalChart(metricsData) {
+            const canvas = document.getElementById('history-chart');
+            const ctx = canvas.getContext('2d');
+            
+            if (historyChart) {
+                historyChart.destroy();
+            }
+            
+            if (!metricsData || metricsData.length === 0) {
+                ctx.fillStyle = '#718096';
+                ctx.font = '14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('No historical data available', canvas.width / 2, canvas.height / 2);
+                return;
+            }
+            
+            // Sort data by timestamp
+            metricsData.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            
+            const labels = metricsData.map(m => {
+                const date = new Date(m.timestamp);
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            });
+            
+            const cpuData = metricsData.map(m => m.cpu_percent);
+            const memoryData = metricsData.map(m => m.memory_percent);
+            const diskData = metricsData.map(m => m.disk_usage_percent);
+            
+            historyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'CPU Usage (%)',
+                            data: cpuData,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'Memory Usage (%)',
+                            data: memoryData,
+                            borderColor: '#ed8936',
+                            backgroundColor: 'rgba(237, 137, 54, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        },
+                        {
+                            label: 'Disk Usage (%)',
+                            data: diskData,
+                            borderColor: '#48bb78',
+                            backgroundColor: 'rgba(72, 187, 120, 0.1)',
+                            tension: 0.4,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxTicksLimit: 10
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
         }
 
         function updateDashboard(data) {
@@ -1002,6 +1115,7 @@
             switch(tabName) {
                 case 'dashboard':
                     fetchCurrentMetrics();
+                    fetchHistoricalMetrics();
                     break;
                 case 'processes':
                     fetchProcesses();
@@ -1021,16 +1135,21 @@
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             fetchCurrentMetrics();
+            fetchHistoricalMetrics();
             
             // Set up auto-refresh for dashboard
             metricsInterval = setInterval(() => {
                 if (currentTab === 'dashboard') {
                     fetchCurrentMetrics();
+                    // Refresh historical chart every 30 seconds
+                    if (Math.floor(Date.now() / 1000) % 30 === 0) {
+                        fetchHistoricalMetrics();
+                    }
                 }
                 if (currentTab === 'processes') {
                     fetchProcesses();
                 }
-            }, 5000);
+            }, iterationSeconds * 1000);
         });
 
         // Clean up on page unload

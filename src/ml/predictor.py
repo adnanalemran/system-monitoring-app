@@ -19,6 +19,8 @@ from src.api.models import (
     AnomalyEvent,
     MetricType
 )
+from src.ml.clustering import SystemClustering
+from src.ml.dimensionality_reduction import SystemPCA
 from src.config import settings
 
 logger = logging.getLogger(__name__)
@@ -28,6 +30,8 @@ class SystemPredictor:
         self.models = {}
         self.scalers = {}
         self.anomaly_detectors = {}
+        self.clustering = SystemClustering(n_clusters=3)
+        self.pca = SystemPCA(n_components=None, variance_threshold=0.95)
         self.feature_columns = [
             'cpu_percent', 'memory_percent', 'disk_usage_percent',
             'network_bytes_sent', 'network_bytes_recv', 'active_processes'
@@ -54,6 +58,16 @@ class SystemPredictor:
                 await self._train_prediction_model(df, metric_type)
                 await self._train_anomaly_detector(df, metric_type)
                 
+            # Train clustering model
+            clustering_result = self.clustering.fit(historical_data)
+            if clustering_result.get("status") == "success":
+                logger.info("Clustering model trained successfully")
+            
+            # Train PCA model
+            pca_result = self.pca.fit(historical_data)
+            if pca_result.get("status") == "success":
+                logger.info("PCA model fitted successfully")
+            
             self.is_trained = True
             self.last_update = datetime.now()
             logger.info("ML models initialized and trained successfully")
@@ -298,6 +312,51 @@ class SystemPredictor:
         """Retrain models with new data"""
         logger.info("Retraining ML models with new data...")
         await self.initialize_models(historical_data)
+    
+    async def train_clustering(self, historical_data: List[Dict[str, Any]], n_clusters: int = 3) -> Dict[str, Any]:
+        """Train clustering model on historical data"""
+        self.clustering = SystemClustering(n_clusters=n_clusters)
+        result = self.clustering.fit(historical_data)
+        return result
+    
+    async def predict_cluster(self, metrics: Dict[str, Any]) -> Dict[str, Any]:
+        """Predict cluster for current system metrics"""
+        if not self.clustering.is_trained:
+            raise ValueError("Clustering model not trained")
+        return self.clustering.predict(metrics)
+    
+    async def get_clustering_summary(self) -> Dict[str, Any]:
+        """Get clustering model summary"""
+        return self.clustering.get_cluster_summary()
+    
+    async def find_optimal_clusters(self, historical_data: List[Dict[str, Any]], max_k: int = 8) -> Dict[str, Any]:
+        """Find optimal number of clusters"""
+        return self.clustering.find_optimal_clusters(historical_data, max_k)
+    
+    async def fit_pca(self, historical_data: List[Dict[str, Any]], 
+                     n_components: Optional[int] = None, 
+                     variance_threshold: float = 0.95) -> Dict[str, Any]:
+        """Fit PCA model on historical data"""
+        self.pca = SystemPCA(n_components=n_components, variance_threshold=variance_threshold)
+        result = self.pca.fit(historical_data)
+        return result
+    
+    async def transform_with_pca(self, metrics: Dict[str, Any]) -> Dict[str, Any]:
+        """Transform system metrics to principal components"""
+        if not self.pca.is_fitted:
+            raise ValueError("PCA model not fitted")
+        return self.pca.transform(metrics)
+    
+    async def get_pca_summary(self) -> Dict[str, Any]:
+        """Get PCA model summary"""
+        return self.pca.get_summary()
+    
+    async def get_pca_visualization(self, metrics_list: List[Dict[str, Any]], 
+                                   components: Tuple[int, int] = (0, 1)) -> Dict[str, Any]:
+        """Get PCA visualization data for 2D plotting"""
+        if not self.pca.is_fitted:
+            raise ValueError("PCA model not fitted")
+        return self.pca.get_visualization_data(metrics_list, components)
         
     async def save_models(self, path: str = "models/"):
         """Save trained models to disk"""

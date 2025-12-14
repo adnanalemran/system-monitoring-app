@@ -92,3 +92,49 @@ class SystemInfo(BaseModel):
     boot_time: datetime
     python_version: str
     kernel_version: str
+
+class ClusteringRequest(BaseModel):
+    n_clusters: int = Field(default=3, ge=2, le=10, description="Number of clusters")
+    hours: int = Field(default=24, ge=1, le=168, description="Hours of historical data to use")
+
+class ClusterPrediction(BaseModel):
+    cluster_id: int
+    cluster_name: str
+    distance_to_centroid: float
+    confidence: float
+
+class ClusteringResponse(BaseModel):
+    status: str
+    n_clusters: int
+    n_samples: int
+    silhouette_score: Optional[float] = None
+    davies_bouldin_score: Optional[float] = None
+    cluster_analysis: Optional[Dict[str, Any]] = None
+    current_cluster: Optional[ClusterPrediction] = None
+    generated_at: datetime
+
+class PCARequest(BaseModel):
+    n_components: Optional[int] = Field(default=None, ge=2, description="Number of components (None for auto)")
+    variance_threshold: float = Field(default=0.95, ge=0.5, le=1.0, description="Minimum variance to retain")
+    hours: int = Field(default=24, ge=1, le=168, description="Hours of historical data to use")
+
+class PCATransformResponse(BaseModel):
+    components: List[float]
+    component_names: List[str]
+    variance_explained: Dict[str, float]
+    original_features: List[str]
+
+class PCASummaryResponse(BaseModel):
+    status: str
+    n_components: int
+    n_original_features: int
+    total_variance_explained: float
+    variance_per_component: List[float]
+    feature_importance: Dict[str, Dict[str, float]]
+    reduction_ratio: float
+    generated_at: datetime
+
+class PCAVisualizationResponse(BaseModel):
+    points: List[Dict[str, Any]]
+    variance_explained: Dict[str, float]
+    component_names: Dict[str, str]

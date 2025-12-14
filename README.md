@@ -18,6 +18,8 @@ A comprehensive system monitoring platform that combines Operating Systems monit
 - **Anomaly Detection**: Identify unusual system behavior patterns
 - **Time Series Analysis**: Historical data analysis with trend detection
 - **Performance Analytics**: Comprehensive system performance insights
+- **K-Means Clustering**: Cluster system performance states (Idle, Moderate, High Load)
+- **PCA (Principal Component Analysis)**: Dimensionality reduction for system metrics visualization
 
 ### Additional Features
 - **RESTful API**: Complete API for system monitoring and analytics
@@ -95,6 +97,18 @@ Once running, visit:
 - `POST /api/v1/predict` - Predict system performance
 - `GET /api/v1/analytics/anomalies` - Detect anomalies
 - `GET /api/v1/analytics/performance` - Performance analytics
+
+#### Clustering (K-Means)
+- `POST /api/v1/clustering/train` - Train clustering model
+- `GET /api/v1/clustering/predict` - Predict cluster for current metrics
+- `GET /api/v1/clustering/summary` - Get clustering model summary
+- `GET /api/v1/clustering/optimal` - Find optimal number of clusters
+
+#### Dimensionality Reduction (PCA)
+- `POST /api/v1/pca/fit` - Fit PCA model on historical data
+- `GET /api/v1/pca/transform` - Transform metrics to principal components
+- `GET /api/v1/pca/summary` - Get PCA model summary
+- `GET /api/v1/pca/visualization` - Get 2D visualization data
 
 #### eBPF Monitoring
 - `GET /api/v1/ebpf/events` - eBPF kernel events
@@ -186,6 +200,18 @@ curl http://localhost:8000/api/v1/analytics/performance?hours=24
 - **Real-time Detection**: Continuous monitoring for unusual patterns
 - **Severity Scoring**: Categorized anomaly severity levels
 
+### Clustering Analysis
+- **K-Means Clustering**: Group system performance states into clusters
+- **Cluster Analysis**: Identify idle, moderate, and high-load states
+- **Optimal Cluster Selection**: Automatic determination of optimal number of clusters
+- **Silhouette Score**: Evaluate clustering quality
+
+### Dimensionality Reduction
+- **Principal Component Analysis (PCA)**: Reduce system metrics dimensionality
+- **Variance Retention**: Configurable variance threshold (default 95%)
+- **Feature Importance**: Understand which metrics contribute most to variance
+- **2D Visualization**: Project high-dimensional data for visualization
+
 ### Data Pipeline
 - **Real-time Processing**: Continuous data ingestion and processing
 - **Feature Engineering**: Automated feature creation
@@ -246,5 +272,7 @@ This project demonstrates:
 - Feature engineering techniques
 - Real-time data processing pipelines
 - Performance analytics and insights
+- **K-Means Clustering**: Unsupervised learning for system state classification
+- **Principal Component Analysis (PCA)**: Dimensionality reduction and feature extraction
 
 Perfect for CSE students studying both Operating Systems and Data Mining/Machine Learning courses.
